@@ -97,6 +97,182 @@ export const CommanderTab: React.FC<CommanderTabProps> = ({
     '// Ω-Engine awaiting initialization\n#version 300 es\nvoid main() {\n  outColor = vec4(0.0);\n}'
   );
 
+  // Sovereign State Memory (SSM) persistent state
+  const [coherenceHistory, setCoherenceHistory] = useState<number[]>([0.720, 0.745, 0.790, 0.840, 0.910]);
+  const [completedQuests, setCompletedQuests] = useState<string[]>(['Ocean Abyss Discovery', 'Chrono Restore Quest']);
+  const [preferredShader, setPreferredShader] = useState<string>('GLES 3.0 Bioluminescent Wave');
+  const [iconAffinity, setIconAffinity] = useState({ metal: 45, neon: 35, minimal: 20 });
+  const [motionTolerance, setMotionTolerance] = useState<number>(75);
+  const [aiAlignment, setAiAlignment] = useState<number>(50); // Balance scale: 0-100 (50 is balanced)
+
+  // Side effect to dynamically append coherence history
+  useEffect(() => {
+    setCoherenceHistory((prev) => {
+      if (prev[prev.length - 1] === coherence) return prev;
+      const next = [...prev, coherence];
+      if (next.length > 7) next.shift();
+      return next;
+    });
+  }, [coherence]);
+
+  // Handler for Glass Bloom Ritual (Overlay Engine + Render Engine)
+  const handleGlassBloomRitual = () => {
+    if (isCompiling) return;
+    setIsCompiling(true);
+    
+    // Set shader state in SSM
+    setPreferredShader('GLES 3.2 Glass Bloom Plasma');
+    setAiAlignment((prev) => Math.max(15, prev - 12)); // Aesthetic bias fuchsia
+    setGpuLoad(88);
+    setFrameDelta(15.9);
+
+    setSovereignAIPrompt(
+      'Glass Bloom Ritual active! Synthesizing translucent pink-amethyst overlays and coupling them into the native GLES Render Engine wave cycle.'
+    );
+    setNexusAICode(
+      '#version 320 es\n// GLASS BLOOM ACTIVE\nprecision highp float;\nout vec4 color;\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / vec2(1440, 3088);\n  float wave = sin(uv.x * 12.0 + u_time * 2.5);\n  color = vec4(0.85, 0.27, 0.94, 0.25) * (0.5 + 0.5 * wave);\n}'
+    );
+
+    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setChatLog((prev) => [
+      ...prev,
+      {
+        role: 'nexus',
+        text: '[RITUAL-START] Glass Bloom Ritual initiated! Overlay Engine (glass alpha + base tint) coupling with GLES Render Engine wave parameters...',
+        time: timeNow
+      }
+    ]);
+
+    setTimeout(() => {
+      // Trigger token override
+      onTokenChange({
+        wallpaper_tint: 'rgba(217, 70, 239, 0.25)', // fuchsia glassmorphic glow tint
+        status_bar: 'rgba(15, 23, 42, 0.85)',
+        quick_panel: 'rgba(30, 41, 59, 0.95)',
+        accent_primary: '#ec4899', // Fuchsia hot
+        accent_secondary: '#a855f7' // Purple velvet
+      });
+
+      // Boost coherence ratio
+      setCoherence((old) => Math.min(1.0, parseFloat((old + 0.05).toFixed(3))));
+
+      setChatLog((prev) => [
+        ...prev,
+        {
+          role: 'sovereign',
+          text: 'Ritual Complete. Successfully fused Liquid Glass translucency loops into the active wave-plasma background shader. Coherence increased!',
+          time: timeNow
+        }
+      ]);
+      setIsCompiling(false);
+    }, 1200);
+  };
+
+  // Handler for Particle Memory Ritual (Particle Engine + Creator Studio)
+  const handleParticleMemoryRitual = () => {
+    if (isCompiling) return;
+    setIsCompiling(true);
+
+    // Update SSM parameters
+    setMotionTolerance(95);
+    setAiAlignment((prev) => Math.min(85, prev + 15)); // Technical bias cyan
+    setGpuLoad(94);
+    setFrameDelta(14.2);
+
+    setSovereignAIPrompt(
+      'Particle Memory Ritual active. Merging Vulkan particle physics vectors with AI prompt-synthesis weight layers.'
+    );
+    setNexusAICode(
+      '#version 300 es\n// VULKAN PARTICLE BUFFER EXTREME\nuniform vec3 u_forces;\nvoid main() {\n  vec3 vel = get_particle_velocity(gl_VertexID);\n  vec3 next_vel = vel * 0.98 + u_forces * dT;\n  write_back(next_vel, 8192/*sparkles*/);\n}'
+    );
+
+    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setChatLog((prev) => [
+      ...prev,
+      {
+        role: 'sovereign',
+        text: '[RITUAL-START] Particle Memory Ritual active. Merging Vulkan particle physics vectors with AI prompt-synthesis weight layers...',
+        time: timeNow
+      }
+    ]);
+
+    setTimeout(() => {
+      // Override tokens for high particles
+      onTokenChange({
+        anim_fps: 60,
+        wallpaper_scroll: 1, // Full parallax flow
+        accent_primary: '#06b6d4', // Cyan electric
+        accent_secondary: '#10b981' // Emerald pulse
+      });
+
+      // Boost coherence
+      setCoherence((old) => Math.min(1.0, parseFloat((old + 0.04).toFixed(3))));
+
+      setChatLog((prev) => [
+        ...prev,
+        {
+          role: 'nexus',
+          text: 'Vulkan particle buffer upgraded to 8192 active responsive embers. Parallax vector feedback loops bound to accelerometer layers.',
+          time: timeNow
+        }
+      ]);
+      setIsCompiling(false);
+    }, 1200);
+  };
+
+  // Handler for Icon Chrono-Restoration (Puzzle Engine + Icons Mapper)
+  const handleChronoRestorationRitual = () => {
+    if (isCompiling) return;
+    setIsCompiling(true);
+
+    // Update SSM
+    setIconAffinity({ metal: 65, neon: 15, minimal: 20 });
+    setGpuLoad(72);
+    setFrameDelta(16.1);
+
+    setSovereignAIPrompt(
+      'Chrono-Restoration activated! Forcing complete GLES-level package mapping synchronization across the active matrix.'
+    );
+    setNexusAICode(
+      '// CHRONO-RESTORATION ACTIVE\nimport com.samsung.android.calendar;\nimport com.android.settings;\nvoid main() {\n  sync_package_assets(MANDATORY_12_MAP);\n  lock_coherence_factor(0.945);\n}'
+    );
+
+    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setChatLog((prev) => [
+      ...prev,
+      {
+        role: 'nexus',
+        text: '[RITUAL-START] Icon Chrono-Restoration sequence engaged. Enforcing package-level alignment with Puzzle Matrix golden ratio keys...',
+        time: timeNow
+      }
+    ]);
+
+    // Animate matrix resolution
+    setTimeout(() => {
+      setMatrixCells((prev) => prev.map((cell) => ({ ...cell, status: 'synced' })));
+      setCoherence(0.945); // Set to Target locked ratio!
+
+      onTokenChange({
+        icon_style: 4, // 3D/Premium chrome style
+        icon_corner: 20, // Rounded luxury corners
+        icon_size: 52 // High-density grid display scale
+      });
+
+      // Track completed quest
+      setCompletedQuests(prev => prev.includes('Chrono restoration') ? prev : [...prev, 'Chrono restoration']);
+
+      setChatLog((prev) => [
+        ...prev,
+        {
+          role: 'sovereign',
+          text: 'Chrono-Restoration complete. Resolved all 12 system icon coordinate nodes, bypassing previous compilation constraints. Theme coherence locked at Φ 0.945!',
+          time: timeNow
+        }
+      ]);
+      setIsCompiling(false);
+    }, 1500);
+  };
+
   // Puzzle Matrix Algorithm (4x4 Grid representation of the 12-Icon System Mapper + 4 Core Engines)
   const [matrixCells, setMatrixCells] = useState<MatrixCell[]>([]);
   const [activeCellIndex, setActiveCellIndex] = useState<number | null>(null);
@@ -940,6 +1116,635 @@ export const CommanderTab: React.FC<CommanderTabProps> = ({
 
       </div>
 
+      {/* ================= NEW MID-SECTION: SOVEREIGN STATE MEMORY & INTER-ENGINE RITUALS ================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 border-t border-[#2A2A2E] pt-6 relative z-10">
+        
+        {/* SOVEREIGN STATE MEMORY (SSM) DASHBOARD */}
+        <div className="lg:col-span-6 bg-[#0B0A0F]/80 border border-[#2E243A]/30 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/5 rounded-full blur-2xl pointer-events-none" />
+          
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <span className="text-[9px] font-mono text-purple-400 tracking-widest uppercase block font-bold">
+                  PERSISTENT USER PROFILE
+                </span>
+                <h3 className="text-sm font-black text-white mt-0.5 flex items-center gap-2">
+                  <Database size={15} className="text-purple-400" />
+                  Sovereign State Memory (SSM)
+                </h3>
+              </div>
+              <span className="text-[9px] font-mono bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-0.5 rounded">
+                Active Memory Bank
+              </span>
+            </div>
+            
+            <p className="text-[10px] text-zinc-400 leading-relaxed mb-4">
+              Tracks your aesthetic behavior, narrative completions, and hardware constraints. This stateful memory allows the Galaxy Themes AI to auto-bias suggestion models and shader loops.
+            </p>
+
+            <div className="space-y-3">
+              {/* Coherence Evolution Sparkline */}
+              <div className="bg-black/30 border border-zinc-800/80 rounded-xl p-3">
+                <div className="flex justify-between items-center text-[10px] mb-2">
+                  <span className="text-zinc-400 font-mono">Coherence Φ Evolution History</span>
+                  <span className="text-purple-400 font-mono font-bold">Latest: Φ {coherence.toFixed(3)}</span>
+                </div>
+                <div className="flex items-end gap-1.5 h-10 pt-2 px-1">
+                  {coherenceHistory.map((val, idx) => {
+                    const pct = Math.max(20, Math.min(100, Math.round(val * 100)));
+                    return (
+                      <div key={idx} className="flex-1 flex flex-col items-center gap-1 group relative animate-pulse">
+                        <div 
+                          style={{ height: `${pct}%` }} 
+                          className="w-full bg-gradient-to-t from-purple-600 to-indigo-400 rounded-t-sm transition-all duration-500 group-hover:from-purple-500 group-hover:to-indigo-300"
+                        />
+                        <span className="text-[7px] font-mono text-zinc-500 group-hover:text-zinc-300">
+                          {val.toFixed(2)}
+                        </span>
+                        {/* Tooltip */}
+                        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 bg-zinc-950 text-white text-[8px] font-mono py-0.5 px-1.5 rounded border border-zinc-800 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-30">
+                          Step {idx + 1}: {val.toFixed(3)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Grid 2-cols: Quests & Shaders */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-black/30 border border-zinc-800/80 rounded-xl p-3 flex flex-col justify-between">
+                  <span className="text-[9px] font-mono text-zinc-500 block">Completed Quests</span>
+                  <div className="space-y-1 mt-2">
+                    {completedQuests.length === 0 ? (
+                      <span className="text-[9px] text-zinc-600 italic font-mono block">No quests completed yet</span>
+                    ) : (
+                      completedQuests.map((quest, qidx) => (
+                        <div key={qidx} className="flex items-center gap-1.5 text-[9.5px] font-semibold text-zinc-300">
+                          <Trophy size={10} className="text-amber-500 shrink-0" />
+                          <span className="truncate">{quest}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-black/30 border border-[#2E243A]/20 rounded-xl p-3 flex flex-col justify-between">
+                  <span className="text-[9px] font-mono text-zinc-500 block">Preferred Shader Family</span>
+                  <div className="mt-2 flex items-center gap-1.5 bg-purple-950/20 border border-purple-900/30 p-1.5 rounded-lg">
+                    <Waves size={12} className="text-purple-400 shrink-0 animate-pulse" />
+                    <span className="text-[9.5px] font-mono font-bold text-zinc-200 truncate">{preferredShader}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grid 2-cols: Style Affinity & Motion Tolerance */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-black/30 border border-zinc-800/80 rounded-xl p-3">
+                  <span className="text-[9px] font-mono text-zinc-500 block">Icon Style Affinity</span>
+                  <div className="space-y-1.5 mt-2 text-[9px] font-mono">
+                    <div className="space-y-0.5">
+                      <div className="flex justify-between text-zinc-400">
+                        <span>3D Metal Chrome</span>
+                        <span>{iconAffinity.metal}%</span>
+                      </div>
+                      <div className="h-1 bg-zinc-900 rounded-full overflow-hidden">
+                        <div style={{ width: `${iconAffinity.metal}%` }} className="h-full bg-amber-500" />
+                      </div>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="flex justify-between text-zinc-400">
+                        <span>Neon Outlined</span>
+                        <span>{iconAffinity.neon}%</span>
+                      </div>
+                      <div className="h-1 bg-zinc-900 rounded-full overflow-hidden">
+                        <div style={{ width: `${iconAffinity.neon}%` }} className="h-full bg-purple-500" />
+                      </div>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="flex justify-between text-zinc-400">
+                        <span>Flat Minimal</span>
+                        <span>{iconAffinity.minimal}%</span>
+                      </div>
+                      <div className="h-1 bg-zinc-900 rounded-full overflow-hidden">
+                        <div style={{ width: `${iconAffinity.minimal}%` }} className="h-full bg-sky-500" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-black/30 border border-zinc-800/80 rounded-xl p-3 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[9px] font-mono text-zinc-500 block">Wallpaper Motion Tolerance</span>
+                    <div className="flex items-center justify-between text-[11px] font-bold text-zinc-200 font-mono mt-1.5">
+                      <span>Parallax Sensitivity</span>
+                      <span className="text-indigo-400">{motionTolerance}%</span>
+                    </div>
+                  </div>
+                  <div className="mt-2.5">
+                    <input 
+                      type="range" 
+                      min="10" 
+                      max="100" 
+                      value={motionTolerance} 
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value);
+                        setMotionTolerance(val);
+                        onTokenChange({ wallpaper_scroll: val > 40 ? 1 : 0 });
+                      }}
+                      className="w-full accent-indigo-500 h-1 bg-zinc-800 rounded-lg cursor-pointer"
+                    />
+                    <div className="flex justify-between text-[8px] font-mono text-zinc-500 mt-1">
+                      <span>Low (Static)</span>
+                      <span>High (Dynamic)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* AI Creator Alignment */}
+              <div className="bg-black/30 border border-zinc-800/80 rounded-xl p-3">
+                <div className="flex justify-between items-center text-[9px] font-mono text-zinc-500 mb-1.5">
+                  <span>Sovereign vs Nexus AI Bias Alignment</span>
+                  <span className="text-zinc-300 font-bold">
+                    {aiAlignment < 40 ? 'Sovereign-Biased (Aesthetic)' : aiAlignment > 60 ? 'Nexus-Biased (Technical)' : 'Synchronized Hybrid'}
+                  </span>
+                </div>
+                <div className="relative pt-1">
+                  <div className="h-1.5 bg-zinc-900 rounded-full relative">
+                    <div 
+                      style={{ left: `${aiAlignment}%` }} 
+                      className="absolute -top-1 w-3.5 h-3.5 bg-indigo-500 rounded-full border-2 border-zinc-950 cursor-grab transform -translate-x-1/2 shadow-lg"
+                    />
+                  </div>
+                  <div className="flex justify-between text-[8px] font-mono text-zinc-500 mt-1.5">
+                    <span className="text-fuchsia-400 font-bold">Fuchsia Sovereign (Aesthetic)</span>
+                    <span>50/50</span>
+                    <span className="text-indigo-400 font-bold">Cyan Nexus (Shader Engine)</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div className="text-[8px] font-mono text-zinc-600 mt-3 pt-2 border-t border-zinc-900 flex justify-between">
+            <span>Memory Sector: SSM-SECTOR-09B</span>
+            <span>Write Buffer Status: Idle</span>
+          </div>
+        </div>
+
+        {/* INTER-ENGINE RITUALS PANEL */}
+        <div className="lg:col-span-6 bg-[#090B0E]/80 border border-emerald-950/20 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
+          
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <span className="text-[9px] font-mono text-emerald-400 tracking-widest uppercase block font-bold">
+                  CROSS-ENGINE COLLABORATIVE ACTIONS
+                </span>
+                <h3 className="text-sm font-black text-white mt-0.5 flex items-center gap-2">
+                  <Zap size={15} className="text-emerald-400 animate-pulse" />
+                  Inter-Engine Rituals (IER)
+                </h3>
+              </div>
+              <span className="text-[9px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2 py-0.5 rounded">
+                Quantum Engine Ready
+              </span>
+            </div>
+
+            <p className="text-[10px] text-zinc-400 leading-relaxed mb-4">
+              Couples multiple engine modules together to trigger complex, synchronized visual overrides and coherence boosts. Ritual activations automatically calibrate design tokens.
+            </p>
+
+            <div className="space-y-3">
+              {/* RITUAL 1: GLASS BLOOM */}
+              <div className="bg-black/40 border border-zinc-800/80 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative overflow-hidden group hover:border-fuchsia-500/20 transition-colors">
+                <div className="space-y-1">
+                  <span className="text-[8px] font-mono bg-fuchsia-500/10 text-fuchsia-300 px-1.5 py-0.5 rounded font-extrabold uppercase">
+                    Overlay Engine + Render Engine
+                  </span>
+                  <h4 className="text-xs font-extrabold text-white">Glass Bloom Ritual</h4>
+                  <p className="text-[9.5px] text-zinc-400">
+                    Fuses fluid glass alpha and amethyst gradient overlays with liquid waves.
+                  </p>
+                </div>
+                <button
+                  onClick={handleGlassBloomRitual}
+                  disabled={isCompiling}
+                  className="bg-fuchsia-950/20 hover:bg-fuchsia-600/20 border border-fuchsia-500/30 text-fuchsia-300 hover:text-white font-mono font-bold text-[10px] px-3.5 py-2 rounded-xl transition-all shrink-0 flex items-center gap-1"
+                >
+                  <Sparkles size={11} className="text-fuchsia-400" />
+                  INITIATE
+                </button>
+              </div>
+
+              {/* RITUAL 2: PARTICLE MEMORY */}
+              <div className="bg-black/40 border border-zinc-800/80 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative overflow-hidden group hover:border-sky-500/20 transition-colors">
+                <div className="space-y-1">
+                  <span className="text-[8px] font-mono bg-sky-500/10 text-sky-300 px-1.5 py-0.5 rounded font-extrabold uppercase">
+                    Particle Engine + Creator Studio
+                  </span>
+                  <h4 className="text-xs font-extrabold text-white">Particle Memory Ritual</h4>
+                  <p className="text-[9.5px] text-zinc-400">
+                    Saves particle vector trajectories into the AI prompt synthesis matrix.
+                  </p>
+                </div>
+                <button
+                  onClick={handleParticleMemoryRitual}
+                  disabled={isCompiling}
+                  className="bg-sky-950/20 hover:bg-sky-600/20 border border-sky-500/30 text-sky-300 hover:text-white font-mono font-bold text-[10px] px-3.5 py-2 rounded-xl transition-all shrink-0 flex items-center gap-1"
+                >
+                  <Workflow size={11} className="text-sky-400" />
+                  INITIATE
+                </button>
+              </div>
+
+              {/* RITUAL 3: CHRONO-RESTORATION */}
+              <div className="bg-black/40 border border-zinc-800/80 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative overflow-hidden group hover:border-amber-500/20 transition-colors">
+                <div className="space-y-1">
+                  <span className="text-[8px] font-mono bg-amber-500/10 text-amber-300 px-1.5 py-0.5 rounded font-extrabold uppercase">
+                    Puzzle Engine + Icons Mapper
+                  </span>
+                  <h4 className="text-xs font-extrabold text-white">Icon Chrono-Restoration</h4>
+                  <p className="text-[9.5px] text-zinc-400">
+                    Repairs system icon package mappings to lock design coherence.
+                  </p>
+                </div>
+                <button
+                  onClick={handleChronoRestorationRitual}
+                  disabled={isCompiling}
+                  className="bg-amber-950/20 hover:bg-amber-600/20 border border-amber-500/30 text-amber-300 hover:text-white font-mono font-bold text-[10px] px-3.5 py-2 rounded-xl transition-all shrink-0 flex items-center gap-1"
+                >
+                  <RotateCcw size={11} className="text-amber-400" />
+                  RESTORE
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <div className="text-[8px] font-mono text-zinc-600 mt-3 pt-2 border-t border-zinc-900 flex justify-between">
+            <span>Coherence Boost Multiplier: 1.15x</span>
+            <span>Handshake Status: Operational</span>
+          </div>
+        </div>
+
+      </div>
+
+      {/* ================= BOTTOM FULL-WIDTH: SOVEREIGN UNIFIED TOKEN GRAPH & ENGINE REGISTRY ================= */}
+      <div className="border-t border-[#2A2A2E] pt-6 mt-2 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <span className="text-[9px] font-mono tracking-widest text-emerald-400 uppercase font-extrabold flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+              INTEGRATED SOVEREIGN ENGINE REGISTRY
+            </span>
+            <h3 className="text-sm font-black tracking-tight text-white mt-0.5 flex items-center gap-2">
+              <Layers size={16} className="text-emerald-400" />
+              Sovereign Unified Token Graph
+            </h3>
+            <p className="text-[10px] text-zinc-400 mt-0.5 max-w-2xl">
+              Visualizes the real-time topological relationship between our 8 specialized core engines and their associated design tokens. Binds system variables together into a single-threaded graph.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 bg-zinc-950/40 border border-zinc-800 p-2 rounded-xl text-[10px] font-mono text-zinc-400">
+            <span className="w-2 h-2 rounded-full bg-indigo-500" />
+            <span>Active Nodes: 8 / 8</span>
+            <span className="border-l border-zinc-800 pl-2 text-indigo-400">RAG Pipeline: Ready</span>
+          </div>
+        </div>
+
+        {/* Engine Graph Component Layout */}
+        <EngineGraphPanel activeTokens={activeTokens} onTokenChange={onTokenChange} />
+      </div>
+
     </div>
   );
 };
+
+// Helper sub-component for visual polish and performance
+const EngineGraphPanel: React.FC<{ activeTokens: ThemeTokens; onTokenChange: (newTokens: Partial<ThemeTokens>) => void }> = ({ activeTokens, onTokenChange }) => {
+  const [selectedEngine, setSelectedEngine] = useState<string>('Aspect Engine');
+  const [injectedSeed, setInjectedSeed] = useState<string>('0xEF77');
+  const [calibrationActive, setCalibrationActive] = useState<boolean>(false);
+
+  const ENGINES_SPEC = [
+    {
+      name: 'Aspect Engine',
+      address: '0xFC01-ASPECT',
+      status: 'ONLINE',
+      mathConstraint: 'Aspect_Ratio = w / h ≡ 1440 / 3088 (9:19.5)',
+      description: 'Computes fluid coordinate projections for Galaxy high-density devices, binding system safe-zones, viewport anchors, and margin paddings.',
+      tokens: ['icon_corner', 'dock_height', 'safe_inset_top'],
+      metrics: 'Scale Scale-factor locked @ 2.15x',
+      color: 'text-sky-400 border-sky-500/30 bg-sky-950/10'
+    },
+    {
+      name: 'Overlay Engine',
+      address: '0xFC02-OVERLAY',
+      status: 'ONLINE',
+      mathConstraint: 'DRM_Key = CRC32(Package_Signature) & 0x7FFFFFFF',
+      description: 'Packs compiled design variables into secure, DRM-locked `.samsungtheme` bundles and performs binary injection into Samsung theme directories.',
+      tokens: ['accent_primary', 'accent_secondary', 'icon_style'],
+      metrics: 'Z-Index layer depth bound: 256',
+      color: 'text-violet-400 border-violet-500/30 bg-violet-950/10'
+    },
+    {
+      name: 'Render Engine',
+      address: '0xFC03-RENDER',
+      status: 'ENGAGED',
+      mathConstraint: 'VSync_Delta ≡ 1000.0 / FPS ≤ 16.66ms',
+      description: 'Drives the native GLES 3.0 Fragment Shader Wave pipeline, ensuring real-time ambient backdrops and fluid waves render at a flat 60fps.',
+      tokens: ['anim_type', 'wallpaper_tint'],
+      metrics: 'GLES Fragment Shader: active_wave.frag',
+      color: 'text-emerald-400 border-emerald-500/30 bg-emerald-950/10'
+    },
+    {
+      name: 'Particle Engine',
+      address: '0xFC04-PARTICLE',
+      status: 'ONLINE',
+      mathConstraint: 'V_next = V_prev * Drag_Coeff + Force_Vector * dT',
+      description: 'Maintains active Vulkan particle systems, tracking responsive physics loops for touch-generated sparkles, drift currents, and bloom trails.',
+      tokens: ['accent_primary', 'wallpaper_tint'],
+      metrics: 'Current Buffer allocation: 4096 sparks',
+      color: 'text-rose-400 border-rose-500/30 bg-rose-950/10'
+    },
+    {
+      name: 'Puzzle Engine',
+      address: '0xFC05-PUZZLE',
+      status: 'ENGAGED',
+      mathConstraint: 'Distance_Matrix = ∑|row_i - row_j| + |col_i - col_j| ≡ 1',
+      description: 'Governs 4x4 coordinate solver mapping sandboxes, translating raw asset coordinates into native package mappers like `com.samsung.android.calendar`.',
+      tokens: ['icon_style', 'icon_corner'],
+      metrics: 'Euclidean alignment locked',
+      color: 'text-amber-400 border-amber-500/30 bg-amber-950/10'
+    },
+    {
+      name: 'Library Manager',
+      address: '0xFC06-LIBRARY',
+      status: 'ONLINE',
+      mathConstraint: 'Sandbox_Slots ≡ Count(Slots) ≤ 1 [Free_Tier]',
+      description: 'Regulates local client persistence and enforces the strict Single-Slot Sandbox policy for free creations while managing premium collection nodes.',
+      tokens: ['icon_style'],
+      metrics: 'Persistent IndexedDB database bound',
+      color: 'text-blue-400 border-blue-500/30 bg-blue-950/10'
+    },
+    {
+      name: 'AI Chat Engine',
+      address: '0xFC07-AICHAT',
+      status: 'ONLINE',
+      mathConstraint: 'BDI_Output = Max(Probability_Space(Prompt))',
+      description: 'Coordinates Gemini 3.5 prompt compilations, digesting aesthetic strings to generate glassmorphic transparency values and color parameters.',
+      tokens: ['accent_primary', 'accent_secondary', 'wallpaper_tint'],
+      metrics: 'RAG Pipeline online, embedding size: 1536',
+      color: 'text-fuchsia-400 border-fuchsia-500/30 bg-fuchsia-950/10'
+    },
+    {
+      name: 'UI Framework',
+      address: '0xFC08-UIFRAME',
+      status: 'ENGAGED',
+      mathConstraint: 'Blur_Sigma = Mix(0.0, 32.0, Backplate_Opacity)',
+      description: 'Enforces professional design system specifications across the store, adjusting bento grid layout margins and glass backdrop filters dynamically.',
+      tokens: ['icon_corner', 'accent_secondary'],
+      metrics: 'Backdrop blur: active (24px sigma)',
+      color: 'text-cyan-400 border-cyan-500/30 bg-cyan-950/10'
+    }
+  ];
+
+  const currentSpec = ENGINES_SPEC.find(e => e.name === selectedEngine) || ENGINES_SPEC[0];
+
+  const handleInjectCalibration = () => {
+    setCalibrationActive(true);
+    // Create random seed
+    const hex = '0x' + Math.floor(Math.random() * 65535).toString(16).toUpperCase();
+    setInjectedSeed(hex);
+
+    setTimeout(() => {
+      setCalibrationActive(false);
+      // Perform subtle token shift based on selected engine
+      if (currentSpec.name === 'Aspect Engine' || currentSpec.name === 'UI Framework') {
+        onTokenChange({ icon_corner: Math.floor(Math.random() * 20) + 4 });
+      } else if (currentSpec.name === 'Overlay Engine' || currentSpec.name === 'AI Chat Engine') {
+        const colors = ['#f43f5e', '#a855f7', '#06b6d4', '#fbbf24', '#10b981', '#3b82f6'];
+        onTokenChange({
+          accent_primary: colors[Math.floor(Math.random() * colors.length)],
+          accent_secondary: colors[Math.floor(Math.random() * colors.length)]
+        });
+      } else if (currentSpec.name === 'Render Engine') {
+        onTokenChange({ anim_type: Math.floor(Math.random() * 5) });
+      }
+    }, 1200);
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* Visual Topological Nodes (8-Grid Network map) */}
+      <div className="lg:col-span-5 bg-zinc-950/40 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div>
+          <span className="text-[8px] font-mono text-zinc-500 tracking-wider uppercase block mb-3">
+            Topological Node Network Map
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            {ENGINES_SPEC.map((eng, idx) => {
+              const isSelected = selectedEngine === eng.name;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => setSelectedEngine(eng.name)}
+                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all duration-300 relative ${
+                    isSelected
+                      ? 'border-indigo-500 bg-indigo-500/10 text-white shadow-[0_0_12px_rgba(99,102,241,0.15)]'
+                      : 'border-zinc-800/80 bg-black/30 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold truncate max-w-[100px]">{eng.name}</span>
+                    <span className={`text-[7px] font-mono font-bold px-1 rounded ${
+                      eng.status === 'ENGAGED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-500/20 text-indigo-300'
+                    }`}>
+                      {eng.status}
+                    </span>
+                  </div>
+                  <span className="text-[8px] text-zinc-500 font-mono mt-1 block truncate">
+                    {eng.address}
+                  </span>
+
+                  {/* Visual Connection line highlight */}
+                  {isSelected && (
+                    <div className="absolute right-2 bottom-2 w-1.5 h-1.5 bg-indigo-400 rounded-full animate-ping" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-4 pt-3 border-t border-zinc-900 flex justify-between items-center text-[9px] font-mono text-zinc-500">
+          <span>Connection topology: Fully-meshed</span>
+          <span className="text-zinc-400">Handshake latency: 1.2ms</span>
+        </div>
+      </div>
+
+      {/* Engine Registry inspector screen */}
+      <div className="lg:col-span-7 bg-[#0E0E12] border border-[#232328] rounded-2xl p-5 flex flex-col justify-between">
+        <div className="space-y-4">
+          <div className="flex justify-between items-start">
+            <div>
+              <span className="text-[8px] font-mono text-indigo-400 uppercase tracking-widest block font-bold">
+                CORE SYSTEM REGISTRY
+              </span>
+              <h4 className="text-sm font-black text-white mt-0.5 flex items-center gap-2">
+                <Database size={14} className="text-indigo-400" />
+                {currentSpec.name}
+              </h4>
+            </div>
+            <div className="text-right">
+              <span className="text-[9px] text-zinc-500 font-mono block">SYSTEM NODE IDENTIFIER</span>
+              <span className="text-[10px] text-emerald-400 font-mono font-bold mt-0.5 inline-block bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">
+                {currentSpec.address}
+              </span>
+            </div>
+          </div>
+
+          <p className="text-xs text-zinc-300 leading-relaxed font-sans">
+            {currentSpec.description}
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            {/* Mathematical constraint formula block */}
+            <div className="bg-zinc-950/80 border border-zinc-900 rounded-xl p-3 space-y-1.5">
+              <span className="text-[8px] font-mono text-zinc-500 uppercase block font-bold">
+                Mathematical Hardening Logic
+              </span>
+              <div className="bg-black/40 p-2 rounded border border-zinc-900 text-[10px] text-zinc-300 font-mono leading-relaxed truncate">
+                <code>{currentSpec.mathConstraint}</code>
+              </div>
+            </div>
+
+            {/* Metric outputs */}
+            <div className="bg-zinc-950/80 border border-zinc-900 rounded-xl p-3 space-y-1.5">
+              <span className="text-[8px] font-mono text-zinc-500 uppercase block font-bold">
+                Active Registry Metrics
+              </span>
+              <div className="bg-black/40 p-2 rounded border border-zinc-900 text-[10px] text-indigo-300 font-mono leading-relaxed truncate">
+                <code>{currentSpec.metrics}</code>
+              </div>
+            </div>
+          </div>
+
+          {/* Bound variables token graph mapping */}
+          <div className="bg-zinc-950/40 border border-zinc-900 rounded-xl p-4 space-y-3">
+            <span className="text-[8px] font-mono text-zinc-400 uppercase block font-bold">
+              Bound Design Tokens Map & Interactive Controller Nodes
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {currentSpec.tokens.map((tok, ti) => {
+                const liveValue = activeTokens[tok as keyof ThemeTokens];
+                const isColor = tok === 'accent_primary' || tok === 'accent_secondary' || tok === 'wallpaper_tint';
+                const isNumber = tok === 'icon_corner' || tok === 'dock_height' || tok === 'safe_inset_top' || tok === 'icon_size';
+                const isSelect = tok === 'icon_style' || tok === 'anim_type' || tok === 'anim_fps';
+
+                return (
+                  <div key={ti} className="bg-[#121215]/80 border border-zinc-800/80 p-3 rounded-xl text-[10.5px] font-mono space-y-2 flex flex-col justify-between hover:border-indigo-500/20 transition-all">
+                    <div className="flex justify-between items-center text-[10px]">
+                      <span className="text-zinc-500 font-bold">{tok}</span>
+                      <span className="text-indigo-400 font-bold font-mono">
+                        {liveValue !== undefined ? String(liveValue) : 'unspecified'}
+                      </span>
+                    </div>
+
+                    {/* INTERACTIVE CONTROLLER NODES */}
+                    {isColor && (
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <input 
+                          type="color" 
+                          value={String(liveValue).startsWith('#') ? String(liveValue) : '#6366f1'} 
+                          onChange={(e) => onTokenChange({ [tok]: e.target.value })}
+                          className="w-5 h-5 bg-transparent border-0 rounded cursor-pointer shrink-0"
+                        />
+                        <div className="flex gap-1 overflow-x-auto w-full">
+                          {['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'].map((hex) => (
+                            <button
+                              key={hex}
+                              onClick={() => onTokenChange({ [tok]: hex })}
+                              style={{ backgroundColor: hex }}
+                              className="w-3.5 h-3.5 rounded-full border border-black/50 shrink-0 hover:scale-110 transition-transform"
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {isNumber && (
+                      <div className="space-y-1">
+                        <input 
+                          type="range" 
+                          min={tok === 'icon_corner' ? '4' : tok === 'icon_size' ? '40' : '10'}
+                          max={tok === 'icon_corner' ? '24' : tok === 'icon_size' ? '64' : '120'}
+                          value={Number(liveValue) || 12} 
+                          onChange={(e) => onTokenChange({ [tok]: parseInt(e.target.value) })}
+                          className="w-full accent-indigo-500 h-1 bg-zinc-800 rounded-lg cursor-pointer"
+                        />
+                        <div className="flex justify-between text-[8px] text-zinc-500">
+                          <span>Min</span>
+                          <span>Max</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {isSelect && (
+                      <div className="flex gap-1.5 mt-1">
+                        {[1, 2, 3, 4].map((v) => (
+                          <button
+                            key={v}
+                            onClick={() => onTokenChange({ [tok]: v })}
+                            className={`flex-1 py-1 rounded text-[8px] font-bold border transition-all ${
+                              Number(liveValue) === v 
+                                ? 'bg-indigo-500/10 border-indigo-500 text-indigo-300' 
+                                : 'bg-black/30 border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Stochastic injecter calibration trigger */}
+        <div className="mt-5 pt-3 border-t border-zinc-900/50 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+          <span className="text-[10px] text-zinc-500 font-mono">
+            RAG feedback telemetry loop: synced
+          </span>
+          <button
+            onClick={handleInjectCalibration}
+            disabled={calibrationActive}
+            className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 rounded-xl text-[10px] font-bold font-mono uppercase tracking-wide transition-all flex items-center justify-center gap-1.5 shrink-0"
+          >
+            {calibrationActive ? (
+              <>
+                <RotateCcw size={12} className="animate-spin text-indigo-400" />
+                Injecting seed {injectedSeed}...
+              </>
+            ) : (
+              <>
+                <Zap size={11} className="text-amber-400 animate-pulse" />
+                Inject Stochastic Calibration
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
