@@ -1,0 +1,6 @@
+{
+  "name": "Sovereign Theme Store",
+  "description": "An advanced luxury theme and live wallpaper engine simulating static, animated, video, and GLES fragment shader rendering pipelines with interactive gyro particles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
