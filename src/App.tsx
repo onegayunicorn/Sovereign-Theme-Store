@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import * as Icons from 'lucide-react';
 import { DevicePreview } from './components/DevicePreview';
 import { ThemeGrid } from './components/ThemeGrid';
 import { CreatorStudio } from './components/CreatorStudio';
 import { ThemePuzzleGame } from './components/ThemePuzzleGame';
+import { CommanderTab } from './components/CommanderTab';
 import { EXTRACTED_THEMES, DEFAULT_TOKENS } from './data';
 import { ThemeItem, ThemeTokens } from './types';
 
@@ -18,8 +19,84 @@ export default function App() {
   const [customTokens, setCustomTokens] = useState<Partial<ThemeTokens>>({});
   const [selectedApp, setSelectedApp] = useState<string>('settings');
 
-  // Bottom Nav Bar Tab state (Themes | Wallpapers | Icons | Creator Suite)
-  const [activeTab, setActiveTab] = useState<'themes' | 'wallpapers' | 'icons' | 'creator'>('themes');
+  // Bottom Nav Bar Tab state (Themes | Wallpapers | Icons | Creator Suite | Commander)
+  const [activeTab, setActiveTab] = useState<'themes' | 'wallpapers' | 'icons' | 'creator' | 'commander'>('themes');
+
+  // Kaleidoscope state
+  const [isKaleidoscopeActive, setIsKaleidoscopeActive] = useState(false);
+  const [kaleidoscopeFacets, setKaleidoscopeFacets] = useState(8);
+  const [kaleidoscopeSpeed, setKaleidoscopeSpeed] = useState(1);
+
+  // Sliding puzzle state
+  const [isSlidingPuzzleActive, setIsSlidingPuzzleActive] = useState(false);
+  const [slidingPuzzleGridSize, setSlidingPuzzleGridSize] = useState(3);
+  const [puzzleBoard, setPuzzleBoard] = useState<number[]>([]);
+  const [puzzleMoves, setPuzzleMoves] = useState(0);
+  const [puzzleSolved, setPuzzleSolved] = useState(false);
+
+  const initializePuzzle = (size: number) => {
+    const count = size * size;
+    let board = Array.from({ length: count }, (_, i) => i);
+    let emptyIdx = count - 1;
+    
+    // Perform a valid sequence of slides to ensure solvability
+    for (let i = 0; i < 60; i++) {
+      const validMoves: number[] = [];
+      const row = Math.floor(emptyIdx / size);
+      const col = emptyIdx % size;
+      
+      if (row > 0) validMoves.push(emptyIdx - size);
+      if (row < size - 1) validMoves.push(emptyIdx + size);
+      if (col > 0) validMoves.push(emptyIdx - 1);
+      if (col < size - 1) validMoves.push(emptyIdx + 1);
+      
+      const move = validMoves[Math.floor(Math.random() * validMoves.length)];
+      board[emptyIdx] = board[move];
+      board[move] = count - 1;
+      emptyIdx = move;
+    }
+    setPuzzleBoard(board);
+    setPuzzleMoves(0);
+    setPuzzleSolved(false);
+  };
+
+  const handlePuzzleTileClick = (index: number) => {
+    if (puzzleSolved) return;
+    const size = slidingPuzzleGridSize;
+    const emptyVal = size * size - 1;
+    const emptyIdx = puzzleBoard.indexOf(emptyVal);
+    
+    const tileRow = Math.floor(index / size);
+    const tileCol = index % size;
+    const emptyRow = Math.floor(emptyIdx / size);
+    const emptyCol = emptyIdx % size;
+    
+    const isAdjacent = (Math.abs(tileRow - emptyRow) + Math.abs(tileCol - emptyCol)) === 1;
+    
+    if (isAdjacent) {
+      const newBoard = [...puzzleBoard];
+      newBoard[emptyIdx] = puzzleBoard[index];
+      newBoard[index] = emptyVal;
+      setPuzzleBoard(newBoard);
+      setPuzzleMoves((m) => m + 1);
+      
+      const isSolved = newBoard.every((val, idx) => val === idx);
+      if (isSolved) {
+        setPuzzleSolved(true);
+      }
+    }
+  };
+
+  const handleAutoSolvePuzzle = () => {
+    const size = slidingPuzzleGridSize;
+    const solvedBoard = Array.from({ length: size * size }, (_, i) => i);
+    setPuzzleBoard(solvedBoard);
+    setPuzzleSolved(true);
+  };
+
+  useEffect(() => {
+    initializePuzzle(slidingPuzzleGridSize);
+  }, [slidingPuzzleGridSize, activeTheme.id]);
 
   const handleSelectItem = (item: ThemeItem) => {
     setActiveTheme(item);
@@ -96,6 +173,15 @@ export default function App() {
             onTokenChange={handleTokenChange}
             selectedApp={selectedApp}
             onAppClick={handleAppClick}
+            isKaleidoscopeActive={isKaleidoscopeActive}
+            kaleidoscopeFacets={kaleidoscopeFacets}
+            kaleidoscopeSpeed={kaleidoscopeSpeed}
+            isSlidingPuzzleActive={isSlidingPuzzleActive}
+            slidingPuzzleGridSize={slidingPuzzleGridSize}
+            puzzleBoard={puzzleBoard}
+            handlePuzzleTileClick={handlePuzzleTileClick}
+            puzzleSolved={puzzleSolved}
+            initializePuzzle={initializePuzzle}
           />
 
           <div className="mt-4 text-center max-w-xs">
@@ -157,7 +243,7 @@ export default function App() {
                     <div
                       onClick={() => handleTokenChange({ anim_type: 0 })}
                       className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                        activeMergedTokens.anim_type === 0
+                        activeMergedTokens.anim_type === 0 && !isKaleidoscopeActive
                           ? 'border-indigo-500 bg-[#1A1A1E]'
                           : 'border-[#2A2A2E] bg-black/40 hover:border-[#333]'
                       }`}
@@ -169,7 +255,7 @@ export default function App() {
                     <div
                       onClick={() => handleTokenChange({ anim_type: 1 })}
                       className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                        activeMergedTokens.anim_type === 1
+                        activeMergedTokens.anim_type === 1 && !isKaleidoscopeActive
                           ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
                           : 'border-[#2A2A2E] bg-black/40 hover:border-[#333]'
                       }`}
@@ -181,7 +267,7 @@ export default function App() {
                     <div
                       onClick={() => handleTokenChange({ anim_type: 3 })}
                       className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                        activeMergedTokens.anim_type === 3
+                        activeMergedTokens.anim_type === 3 && !isKaleidoscopeActive
                           ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
                           : 'border-[#2A2A2E] bg-black/40 hover:border-[#333]'
                       }`}
@@ -193,7 +279,7 @@ export default function App() {
                     <div
                       onClick={() => handleTokenChange({ anim_type: 4 })}
                       className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                        activeMergedTokens.anim_type === 4
+                        activeMergedTokens.anim_type === 4 && !isKaleidoscopeActive
                           ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
                           : 'border-[#2A2A2E] bg-black/40 hover:border-[#333]'
                       }`}
@@ -202,10 +288,67 @@ export default function App() {
                       <p className="text-[10px] text-gray-500 mt-0.5">Real-time mathematics fluid waves and plasma simulations.</p>
                     </div>
                   </div>
+
+                  {/* Symmetrical Kaleidoscope Controls */}
+                  <div className="bg-[#111114] border border-[#2A2A2E] rounded-2xl p-4 space-y-3 mt-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Icons.Sparkles className="text-indigo-400 animate-pulse" size={16} />
+                        <h3 className="text-xs font-bold text-zinc-100">Symmetrical Kaleidoscope Engine</h3>
+                      </div>
+                      <button
+                        onClick={() => setIsKaleidoscopeActive(!isKaleidoscopeActive)}
+                        className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider font-mono transition-all ${
+                          isKaleidoscopeActive
+                            ? 'bg-indigo-600 text-white shadow-[0_0_10px_rgba(99,102,241,0.3)]'
+                            : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        {isKaleidoscopeActive ? 'Active' : 'Disabled'}
+                      </button>
+                    </div>
+                    <p className="text-[10px] text-gray-400">
+                      Splits the active background pipeline into reflective, symmetrical triangular facets to form a living crystal mandala.
+                    </p>
+
+                    {isKaleidoscopeActive && (
+                      <div className="space-y-3 pt-2 border-t border-zinc-800 text-xs">
+                        <div>
+                          <div className="flex justify-between text-[11px] text-gray-400 mb-1 font-mono">
+                            <span>Symmetry Facets (Wedges): {kaleidoscopeFacets}</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="4"
+                            max="16"
+                            step="2"
+                            value={kaleidoscopeFacets}
+                            onChange={(e) => setKaleidoscopeFacets(parseInt(e.target.value))}
+                            className="w-full accent-indigo-500 bg-zinc-800 h-1 rounded-lg cursor-pointer"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="flex justify-between text-[11px] text-gray-400 mb-1 font-mono">
+                            <span>Wedge Rotation Speed: {kaleidoscopeSpeed}x</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0.2"
+                            max="3"
+                            step="0.2"
+                            value={kaleidoscopeSpeed}
+                            onChange={(e) => setKaleidoscopeSpeed(parseFloat(e.target.value))}
+                            className="w-full accent-indigo-500 bg-zinc-800 h-1 rounded-lg cursor-pointer"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="border-t border-[#2A2A2E] pt-3 flex items-center justify-between text-[10px] text-gray-500 font-mono mt-4">
-                  <span>Renderer pipeline: {['Static', 'SVA Vector', 'SVA', 'Exo Video', 'Live Shader'][activeMergedTokens.anim_type] || 'Unresolved'}</span>
+                  <span>Renderer pipeline: {isKaleidoscopeActive ? 'Kaleidoscope Mirror' : (['Static', 'SVA Vector', 'SVA', 'Exo Video', 'Live Shader'][activeMergedTokens.anim_type] || 'Unresolved')}</span>
                   <span>VSync locked 60 FPS</span>
                 </div>
               </div>
@@ -302,12 +445,34 @@ export default function App() {
                 />
               </div>
             )}
+
+            {activeTab === 'commander' && (
+              <CommanderTab
+                activeTheme={activeTheme}
+                onApplyTheme={handleApplyThemeDirectly}
+                onAddCustomTheme={handleAddCustomTheme}
+                onTokenChange={handleTokenChange}
+                activeTokens={activeMergedTokens}
+              />
+            )}
           </div>
 
           {/* Tab switching or secondary panels (like Puzzle engine game) */}
           {activeTab === 'wallpapers' && (
             <div className="px-4 pb-4">
-              <ThemePuzzleGame />
+              <ThemePuzzleGame
+                activeTheme={activeTheme}
+                isSlidingPuzzleActive={isSlidingPuzzleActive}
+                setIsSlidingPuzzleActive={setIsSlidingPuzzleActive}
+                slidingPuzzleGridSize={slidingPuzzleGridSize}
+                setSlidingPuzzleGridSize={setSlidingPuzzleGridSize}
+                puzzleBoard={puzzleBoard}
+                puzzleMoves={puzzleMoves}
+                puzzleSolved={puzzleSolved}
+                handlePuzzleTileClick={handlePuzzleTileClick}
+                initializePuzzle={initializePuzzle}
+                handleAutoSolvePuzzle={handleAutoSolvePuzzle}
+              />
             </div>
           )}
 
@@ -355,6 +520,17 @@ export default function App() {
             >
               <Icons.Cpu size={18} />
               <span>Creator Studio</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('commander')}
+              className={`flex-1 py-2 flex flex-col items-center gap-1 text-xs transition-colors ${
+                activeTab === 'commander' ? 'text-indigo-400 font-bold' : 'text-gray-400 hover:text-white'
+              }`}
+              id="nav-tab-commander"
+            >
+              <Icons.Terminal size={18} />
+              <span>Commander</span>
             </button>
           </div>
 

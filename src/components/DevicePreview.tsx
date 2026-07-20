@@ -14,6 +14,15 @@ interface DevicePreviewProps {
   onTokenChange?: (newTokens: Partial<ThemeTokens>) => void;
   selectedApp?: string;
   onAppClick?: (appKey: string) => void;
+  isKaleidoscopeActive?: boolean;
+  kaleidoscopeFacets?: number;
+  kaleidoscopeSpeed?: number;
+  isSlidingPuzzleActive?: boolean;
+  slidingPuzzleGridSize?: number;
+  puzzleBoard?: number[];
+  handlePuzzleTileClick?: (index: number) => void;
+  puzzleSolved?: boolean;
+  initializePuzzle?: (size: number) => void;
 }
 
 export const DevicePreview: React.FC<DevicePreviewProps> = ({
@@ -22,6 +31,15 @@ export const DevicePreview: React.FC<DevicePreviewProps> = ({
   onTokenChange,
   selectedApp,
   onAppClick,
+  isKaleidoscopeActive = false,
+  kaleidoscopeFacets = 8,
+  kaleidoscopeSpeed = 1,
+  isSlidingPuzzleActive = false,
+  slidingPuzzleGridSize = 3,
+  puzzleBoard = [],
+  handlePuzzleTileClick,
+  puzzleSolved = false,
+  initializePuzzle,
 }) => {
   const mergedTokens = { ...activeTheme.tokens, ...customTokens };
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -127,7 +145,82 @@ export const DevicePreview: React.FC<DevicePreviewProps> = ({
       // --- 1. RENDER ENGINE: Draw background based on active animation mode ---
       const u_time = time * 0.001;
 
-      if (mergedTokens.anim_type === 4) {
+      if (isKaleidoscopeActive) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = Math.max(canvas.width, canvas.height) * 0.8;
+        const facets = kaleidoscopeFacets || 8;
+        const angleStep = (Math.PI * 2) / facets;
+
+        for (let i = 0; i < facets; i++) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(i * angleStep);
+
+          if (i % 2 === 1) {
+            ctx.scale(1, -1);
+          }
+
+          // Clip to wedge triangle
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(radius, 0);
+          ctx.lineTo(radius * Math.cos(angleStep), radius * Math.sin(angleStep));
+          ctx.closePath();
+          ctx.clip();
+
+          const animTime = u_time * (kaleidoscopeSpeed || 1) * 0.3;
+          
+          // Render dynamic gradient matching active theme
+          const sliceGrad = ctx.createLinearGradient(0, 0, radius, radius * 0.5);
+          sliceGrad.addColorStop(0, '#040209');
+          sliceGrad.addColorStop(0.5, (mergedTokens.accent_secondary || '#4f46e5') + '44');
+          sliceGrad.addColorStop(1, '#000000');
+          ctx.fillStyle = sliceGrad;
+          ctx.fillRect(0, -radius, radius * 1.5, radius * 2);
+
+          // Neon geometric lines in kaleidoscope
+          ctx.strokeStyle = mergedTokens.accent_primary || '#6366f1';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const ringRadius = 100 + Math.sin(animTime + 1) * 40 + (gyroOffset.x || 0) * 1.8;
+          ctx.arc(ringRadius, 0, 50 + Math.cos(animTime * 1.5) * 20, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = mergedTokens.accent_secondary || '#a855f7';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let j = 0; j < 5; j++) {
+            const lineX = (j * 60) + (animTime * 50) % 150 + (gyroOffset.y || 0) * 1.5;
+            ctx.moveTo(lineX, -50);
+            ctx.lineTo(lineX + 30, 50);
+          }
+          ctx.stroke();
+
+          // Orbiting particles inside the slice
+          ctx.fillStyle = mergedTokens.accent_primary || '#6366f1';
+          for (let k = 0; k < 4; k++) {
+            const px = 150 + Math.cos(animTime * 2 + k) * 80 + (gyroOffset.x || 0);
+            const py = Math.sin(animTime * 1.8 + k * 1.5) * 40 + (gyroOffset.y || 0);
+            ctx.beginPath();
+            ctx.arc(px, py, 6 + Math.sin(animTime + k) * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Center glowing star overlay
+          const centerGrad = ctx.createRadialGradient(0, 0, 5, 0, 0, 80);
+          centerGrad.addColorStop(0, '#ffffff');
+          centerGrad.addColorStop(0.3, mergedTokens.accent_primary || '#6366f1');
+          centerGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = centerGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 80, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+        if (gpuLoad !== 42) setGpuLoad(42);
+      } else if (mergedTokens.anim_type === 4) {
         // GLES 3.0 Fragment Shader Simulation: Fluid waves & Kaleidoscope
         const gradient = ctx.createRadialGradient(
           canvas.width / 2 + gyroOffset.x * 0.5,
@@ -346,7 +439,7 @@ export const DevicePreview: React.FC<DevicePreviewProps> = ({
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [activeTheme.id, mergedTokens.anim_type, mergedTokens.accent_primary, mergedTokens.accent_secondary, mergedTokens.wallpaper_tint, gyroOffset]);
+  }, [activeTheme.id, mergedTokens.anim_type, mergedTokens.accent_primary, mergedTokens.accent_secondary, mergedTokens.wallpaper_tint, gyroOffset, isKaleidoscopeActive, kaleidoscopeFacets, kaleidoscopeSpeed]);
 
   // Helper to render lucide icons dynamically based on active skin token
   const renderAppIcon = (iconKey: string, iconStyle: number, primary: string, secondary: string, corner: number) => {
@@ -583,35 +676,115 @@ export const DevicePreview: React.FC<DevicePreviewProps> = ({
           </div>
 
           {/* 4. PUZZLE ENGINE / ICON GRID: 4x3 portrait layout spacing */}
-          <div className="grid grid-cols-4 gap-x-2 gap-y-4 mb-2">
-            {SYSTEM_ICONS.slice(0, 12).map((app) => {
-              const isSelected = selectedApp === app.key;
-              return (
-                <div
-                  key={app.key}
-                  onClick={() => onAppClick?.(app.key)}
-                  className={`flex flex-col items-center cursor-pointer transition-all duration-300 ${
-                    isSelected ? 'scale-105 filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'opacity-90 hover:opacity-100'
-                  }`}
-                  id={`app-icon-${app.key}`}
-                >
-                  {renderAppIcon(
-                    app.key,
-                    mergedTokens.icon_style,
-                    mergedTokens.accent_primary,
-                    mergedTokens.accent_secondary,
-                    mergedTokens.icon_corner
-                  )}
-                  <span
-                    className="text-[9px] text-white font-sans mt-1.5 truncate w-full text-center drop-shadow-md font-medium tracking-wide"
-                    style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}
+          {isSlidingPuzzleActive ? (
+            <div className="relative w-full aspect-square bg-black/35 p-2 rounded-2xl border border-white/5 flex flex-col justify-between overflow-hidden">
+              <div 
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${slidingPuzzleGridSize}, minmax(0, 1fr))`,
+                  gap: '4px',
+                }}
+              >
+                {puzzleBoard.map((tileVal, idx) => {
+                  const isCorrect = tileVal === idx;
+                  const size = slidingPuzzleGridSize;
+                  const emptyTileVal = size * size - 1;
+                  const isEmpty = tileVal === emptyTileVal;
+
+                  if (isEmpty && !puzzleSolved) {
+                    return <div key={idx} className="bg-black/40 rounded-lg border border-dashed border-white/10" />;
+                  }
+
+                  const row = Math.floor(tileVal / size);
+                  const col = tileVal % size;
+                  const percentStep = 100 / (size - 1 || 1);
+                  const posX = col * percentStep;
+                  const posY = row * percentStep;
+
+                  const isMinimal = activeTheme.id === 'minimal-dark';
+                  const isLuxury = activeTheme.id === 'luxury-black-gold';
+                  const isGeometric = activeTheme.id === 'modern-geometric';
+                  
+                  let backgroundStyle = activeTheme.thumbnailUrl;
+                  if (isMinimal) {
+                    backgroundStyle = 'linear-gradient(135deg, #09090b 0%, #18181b 100%)';
+                  } else if (isLuxury) {
+                    backgroundStyle = 'linear-gradient(135deg, #111111 0%, #050505 100%)';
+                  } else if (isGeometric) {
+                    backgroundStyle = 'linear-gradient(135deg, #fed7aa 0%, #c7d2fe 100%)';
+                  }
+
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => handlePuzzleTileClick?.(idx)}
+                      className={`relative rounded-lg overflow-hidden border cursor-pointer transition-all active:scale-95 duration-200 ${
+                        isCorrect && !puzzleSolved
+                          ? 'border-emerald-500/50 shadow-[0_0_8px_rgba(16,185,129,0.2)]'
+                          : 'border-white/10 hover:border-white/20'
+                      }`}
+                      style={{
+                        aspectRatio: '1',
+                        background: backgroundStyle,
+                        backgroundSize: `${size * 100}% ${size * 100}%`,
+                        backgroundPosition: `${posX}% ${posY}%`,
+                      }}
+                    >
+                      <span className="absolute bottom-1 right-1.5 text-[8px] font-mono text-white/50 bg-black/45 px-1 rounded">
+                        {tileVal + 1}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {puzzleSolved && (
+                <div className="absolute inset-0 bg-[#0A0A0B]/95 backdrop-blur-sm flex flex-col items-center justify-center text-center p-4 rounded-2xl z-20 border border-emerald-500/30">
+                  <Icons.Sparkles className="text-emerald-400 animate-bounce" size={24} />
+                  <h4 className="text-xs font-bold text-white mt-2 font-mono">WALLPAPER RECONSTRUCTED</h4>
+                  <p className="text-[9px] text-zinc-400 mt-1 max-w-[200px]">
+                    Sovereign background alignment engine fully synchronized! Coherence Φ 1.0.
+                  </p>
+                  <button
+                    onClick={() => initializePuzzle?.(slidingPuzzleGridSize)}
+                    className="mt-3 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-black font-bold text-[9px] tracking-wider uppercase rounded font-mono transition-colors"
                   >
-                    {app.label}
-                  </span>
+                    Play Again
+                  </button>
                 </div>
-              );
-            })}
-          </div>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-4 gap-x-2 gap-y-4 mb-2">
+              {SYSTEM_ICONS.slice(0, 12).map((app) => {
+                const isSelected = selectedApp === app.key;
+                return (
+                  <div
+                    key={app.key}
+                    onClick={() => onAppClick?.(app.key)}
+                    className={`flex flex-col items-center cursor-pointer transition-all duration-300 ${
+                      isSelected ? 'scale-105 filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'opacity-90 hover:opacity-100'
+                    }`}
+                    id={`app-icon-${app.key}`}
+                  >
+                    {renderAppIcon(
+                      app.key,
+                      mergedTokens.icon_style,
+                      mergedTokens.accent_primary,
+                      mergedTokens.accent_secondary,
+                      mergedTokens.icon_corner
+                    )}
+                    <span
+                      className="text-[9px] text-white font-sans mt-1.5 truncate w-full text-center drop-shadow-md font-medium tracking-wide"
+                      style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}
+                    >
+                      {app.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
         </div>
 

@@ -293,6 +293,32 @@ export const EXTRACTED_THEMES: ThemeItem[] = [
       anim_type: 3, // Video theme simulation
     },
   },
+  {
+    id: 'cobalt-minimal',
+    name: 'Cobalt Minimalist',
+    author: 'Sovereign Lab',
+    price: 0,
+    isNew: true,
+    isAnimated: false,
+    isVideo: false,
+    isFree: true,
+    category: 'Minimal',
+    description: 'Sleek deep cobalt dark theme with slate grays and an electric blue accent. Flat outline icons.',
+    thumbnailUrl: 'linear-gradient(135deg, #050b14 0%, #0c101b 50%, #111827 100%)',
+    tokens: {
+      ...DEFAULT_TOKENS,
+      wallpaper_tint: 'rgba(0, 0, 0, 0.1)',
+      wallpaper_scroll: 1,
+      icon_style: 1,
+      icon_corner: 12,
+      status_bar: 'rgba(9, 14, 26, 0.5)',
+      nav_bar: 'rgba(9, 14, 26, 0.9)',
+      quick_panel: '#0c1524',
+      accent_primary: '#2563eb',
+      accent_secondary: '#64748b',
+      anim_type: 0,
+    },
+  },
 ];
 
 export const CATEGORY_PILLS = [
